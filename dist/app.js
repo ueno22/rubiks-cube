@@ -9,7 +9,6 @@ scene.fog = new THREE.FogExp2(0x0d1117, 0.045);
 const camera = new THREE.PerspectiveCamera(35, 1, .1, 100);
 camera.position.set(7.1, 5.4, 8.1);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -134,9 +133,37 @@ window.addEventListener('keydown', (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); document.querySelector('#redo').click(); }
 });
 
+const desktopDistance = camera.position.length();
+let framedDistance = desktopDistance;
+let previousWidth = 0;
+let previousHeight = 0;
+let previousPixelRatio = 0;
+
 function resize() {
-  const { width, height } = stage.getBoundingClientRect();
-  renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();
+  const { clientWidth: width, clientHeight: height } = stage;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  if (!width || !height || (width === previousWidth && height === previousHeight && pixelRatio === previousPixelRatio)) return;
+
+  previousWidth = width;
+  previousHeight = height;
+  previousPixelRatio = pixelRatio;
+  renderer.setDrawingBufferSize(width, height, pixelRatio);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+  const limitingHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.min(1, camera.aspect));
+  // The bounding sphere covers all viewing angles and intermediate layer turns.
+  const radiusWithPadding = Math.sqrt(3) * 1.50 * 1.12;
+  const nextDistance = Math.max(desktopDistance, radiusWithPadding / Math.sin(limitingHalfFov));
+  const scale = nextDistance / desktopDistance;
+  controls.minDistance = 6 * scale;
+  controls.maxDistance = 18 * scale;
+  camera.position.sub(controls.target).multiplyScalar(nextDistance / framedDistance).add(controls.target);
+  framedDistance = nextDistance;
+  controls.update();
 }
-new ResizeObserver(resize).observe(stage); resize(); buildCube(); updateUI();
+new ResizeObserver(resize).observe(stage);
+window.addEventListener('resize', resize);
+resize(); buildCube(); updateUI();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
