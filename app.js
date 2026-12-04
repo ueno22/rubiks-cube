@@ -17,7 +17,8 @@ stage.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = .07; controls.minDistance = 6; controls.maxDistance = 18;
 controls.target.set(0, 0, 0); controls.update();
-scene.add(new THREE.HemisphereLight(0xc9ddff, 0x121014, 2.25));
+// The lower hemisphere supplies fill to the yellow face and downward-facing stickers after turns.
+scene.add(new THREE.HemisphereLight(0xc9ddff, 0x747987, 2.25));
 const keyLight = new THREE.DirectionalLight(0xffffff, 3.2); keyLight.position.set(4, 8, 7); keyLight.castShadow = true; scene.add(keyLight);
 const rimLight = new THREE.DirectionalLight(0x62e2c8, 1.5); rimLight.position.set(-6, 2, -5); scene.add(rimLight);
 
