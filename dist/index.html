@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="3×3 Rubik's Cube simulator">
+  <title>Cube Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>CUBE STUDIO</span></div>
+      <div class="status-pills">
+        <div class="pill"><span class="label">MOVES</span><strong id="move-count">0</strong></div>
+        <div class="pill state-pill"><span id="state-dot" class="state-dot solved"></span><strong id="state-label">SOLVED</strong></div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="stage-card">
+        <div id="cube-stage" aria-label="3Dルービックキューブ。ドラッグで視点変更"></div>
+        <div class="stage-hint">DRAG TO ORBIT <span>•</span> SCROLL TO ZOOM</div>
+        <div id="celebration" class="celebration" aria-live="polite">CUBE SOLVED</div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="panel-section">
+          <div class="section-heading"><span>FACE TURNS</span><span class="legend">↻ CW &nbsp; ↺ CCW</span></div>
+          <div id="move-grid" class="move-grid"></div>
+        </div>
+
+        <div class="panel-section history-section">
+          <div class="section-heading"><span>HISTORY</span></div>
+          <div class="history-actions">
+            <button id="undo" class="utility-button" type="button"><span class="icon">↶</span>Undo <kbd>Z</kbd></button>
+            <button id="redo" class="utility-button" type="button"><span class="icon">↷</span>Redo <kbd>Y</kbd></button>
+          </div>
+        </div>
+
+        <div class="panel-section action-section">
+          <button id="shuffle" class="primary-button" type="button"><span>⤨</span>SHUFFLE</button>
+          <button id="reset" class="reset-button" type="button">RESET CUBE</button>
+        </div>
+
+        <div class="shortcut-note">
+          <span>Keyboard</span>
+          <p><kbd>R</kbd> <kbd>L</kbd> <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> turn faces<br><kbd>Shift</kbd> + key reverses</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
